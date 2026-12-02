@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Engineering Lab — Case Studies &amp; Agile Studio (Scrum · FDD · ASD · XP)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">PE</div>
+        <div>
+          <h1>Prompt Engineering Interactive Lab</h1>
+          <p class="subtitle">Case Studies 1–5 · 10 Practical Prompts · Scrum · FDD · ASD · XP</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="lab">1. Prompt Lab</button>
+        <button class="nav-btn" data-tab="cases">2. Case Studies &amp; 10 Prompts</button>
+        <button class="nav-btn" data-tab="agile">3. Agile Studio (Scrum·FDD·ASD·XP)</button>
+        <button class="nav-btn" data-tab="report">4. Lab Report</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-ghost btn-sm" title="Toggle Light/Dark Theme">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: INTERACTIVE PROMPT LAB -->
+    <section id="tab-lab" class="tab-panel active">
+      <div class="asd-banner" aria-label="ASD Adaptive Loop">
+        <span class="asd-pill" id="asd-speculate">1. Speculate (Write Prompt)</span>
+        <span class="asd-arrow">→</span>
+        <span class="asd-pill" id="asd-collaborate">2. Collaborate (Answer &amp; Ask)</span>
+        <span class="asd-arrow">→</span>
+        <span class="asd-pill" id="asd-learn">3. Learn (Evaluate &amp; Verify)</span>
+        <span class="asd-meta" id="activeSprintLabel">Scrum: Sprint 1 Active</span>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Left Column: Prompt Composer + FDD Quick Builder + Ask Different Prompts -->
+        <div class="lab-left">
+          <div class="card">
+            <div class="card-header">
+              <h2>Give a Prompt</h2>
+              <div class="preset-row">
+                <select id="presetSelect" class="select-sm" aria-label="Load Case Study or Practical Prompt">
+                  <option value="">Load Case Study / Practical Prompt...</option>
+                </select>
+                <button id="loadWeakBtn" class="btn btn-ghost btn-xs" title="Compare Weak vs Improved Prompt">Load Weak Prompt</button>
+              </div>
+            </div>
+
+            <label class="field-label" for="promptInput">Your Prompt (Clear Instructions + Constraints)</label>
+            <textarea id="promptInput" rows="4" placeholder="Example: Explain photosynthesis to a Class 8 student in simple language with two everyday examples and three quiz questions."></textarea>
+
+            <label class="field-label" for="contextInput">Optional Context / Policy / Data Snippet</label>
+            <textarea id="contextInput" rows="3" placeholder="Paste policy rules, shipment details, research stats, or target audience context..."></textarea>
+
+            <div class="action-row">
+              <button id="runPromptBtn" class="btn btn-primary">▶ Run Prompt &amp; Get Reply</button>
+              <button id="refactorPromptBtn" class="btn btn-secondary">✨ XP Refactor Prompt</button>
+              <button id="clearLabBtn" class="btn btn-ghost">Clear</button>
+            </div>
+          </div>
+
+          <!-- Prompt Quality Analyzer (4 Pillars from Conclusion) -->
+          <div class="card" id="analysisCard">
+            <div class="card-header">
+              <h3>Prompt Quality Score (4 Pillars)</h3>
+              <span id="promptScoreBadge" class="score-badge">— / 100</span>
+            </div>
+            <div class="pillars-grid">
+              <div class="pillar">
+                <div class="pillar-top"><span>Clear Instructions</span><span id="p-clarity">0/25</span></div>
+                <div class="bar"><div id="bar-clarity" class="bar-fill"></div></div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-top"><span>Context</span><span id="p-context">0/25</span></div>
+                <div class="bar"><div id="bar-context" class="bar-fill"></div></div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-top"><span>Constraints</span><span id="p-constraints">0/25</span></div>
+                <div class="bar"><div id="bar-constraints" class="bar-fill"></div></div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-top"><span>Evaluation Cues</span><span id="p-evaluation">0/25</span></div>
+                <div class="bar"><div id="bar-evaluation" class="bar-fill"></div></div>
+              </div>
+            </div>
+            <ul id="promptSuggestions" class="suggestion-list"></ul>
+          </div>
+
+          <!-- Ask Different Prompts / Prompt Challenges -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Ask Different Prompts &amp; Challenges</h3>
+              <button id="nextChallengeBtn" class="btn btn-ghost btn-xs">🎲 Next Challenge</button>
+            </div>
+            <div id="challengeBox" class="challenge-box"></div>
+            <div class="divider"></div>
+            <p class="small-muted">Try asking a different follow-up prompt (click to run):</p>
+            <div id="suggestedPromptsList" class="chip-list"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Structured Reply + Interactive Answer Loop + XP Assertions + Human Review -->
+        <div class="lab-right">
+          <div class="card output-card">
+            <div class="card-header">
+              <div>
+                <span id="outputDomainTag" class="tag">Ready</span>
+                <h2 id="outputTitle">Run a prompt to observe the structured reply</h2>
+              </div>
+              <span id="outputWordCount" class="small-muted">0 words</span>
+            </div>
+
+            <div id="outputBody" class="output-body">
+              <p class="placeholder-text">
+                Select any Case Study (1–5), Practical Prompt (1–10), or type your own prompt on the left and click <strong>Run Prompt &amp; Get Reply</strong>.
+                After getting a reply, you can <strong>answer the generated questions</strong> below to receive adaptive feedback based on your answers!
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Q&A: User submits answers & gets reply based on answers -->
+          <div class="card" id="interactiveQaCard">
+            <div class="card-header">
+              <h3>Answer Questions &amp; Get Answer-Based Reply (ASD Collaborate → Learn)</h3>
+              <span id="qaCountBadge" class="tag tag-info">0 Questions</span>
+            </div>
+            <div id="qaList" class="qa-list">
+              <p class="small-muted">Questions generated by your prompt (quizzes, interview scenarios, or support checks) will appear here so you can submit your answers and receive tailored feedback.</p>
+            </div>
+          </div>
+
+          <!-- XP Test-First Assertions + Human Review Verification -->
+          <div class="split-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>XP Prompt Assertions (TDD)</h3>
+                <span id="xpSummaryBadge" class="tag">Waiting</span>
+              </div>
+              <ul id="xpAssertionsList" class="xp-list">
+                <li class="small-muted">Run a prompt to verify automated constraints.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Human Review Gate (Scrum DoD)</h3>
+                <span id="humanReviewStatus" class="tag">Pending Review</span>
+              </div>
+              <p class="small-muted">Document Challenge: <em>"Human review is required to verify accuracy and relevance."</em></p>
+              <label class="check-item"><input type="checkbox" id="chkAccuracy" /> Facts &amp; numbers verified accurate</label>
+              <label class="check-item"><input type="checkbox" id="chkRelevance" /> Tone &amp; audience relevance verified</label>
+              <label class="check-item"><input type="checkbox" id="chkContext" /> No ungrounded policy/context claims</label>
+              <button id="approveReviewBtn" class="btn btn-success btn-sm mt-8" disabled>✓ Mark Verified &amp; Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CASE STUDIES & 10 PRACTICAL PROMPTS -->
+    <section id="tab-cases" class="tab-panel">
+      <div class="card aim-card">
+        <span class="tag tag-accent">Lab Manual Observation</span>
+        <h2 id="docTitle">CASE STUDIES IN PROMPT ENGINEERING</h2>
+        <p><strong>Aim:</strong> <span id="docAim"></span></p>
+        <div class="summary-3col">
+          <div>
+            <h4>Advantages</h4>
+            <ul id="docAdvantages"></ul>
+          </div>
+          <div>
+            <h4>Limitations</h4>
+            <ul id="docLimitations"></ul>
+          </div>
+          <div>
+            <h4>Conclusion</h4>
+            <p id="docConclusion" class="conclusion-box"></p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Case Studies 1–5 (Interactive Explorer)</h2>
+      <div id="caseStudiesContainer" class="case-grid"></div>
+
+      <h2 class="section-heading">10 Practical Prompts and Outputs</h2>
+      <div id="practicalPromptsContainer" class="practical-grid"></div>
+    </section>
+
+    <!-- TAB 3: AGILE STUDIO (SCRUM, FDD, ASD, XP) -->
+    <section id="tab-agile" class="tab-panel">
+      <div class="agile-intro card">
+        <h2>How Scrum, FDD, ASD &amp; XP Build a Better Learning Application</h2>
+        <p class="small-muted">Explore and interact with all four Agile methodologies directly inside this workspace.</p>
+      </div>
+
+      <div class="agile-tabs">
+        <button class="agile-subbtn active" data-agile="scrum">1. Scrum (Sprints &amp; Board)</button>
+        <button class="agile-subbtn" data-agile="fdd">2. FDD (Feature Builder)</button>
+        <button class="agile-subbtn" data-agile="asd">3. ASD (Adaptive Loop)</button>
+        <button class="agile-subbtn" data-agile="xp">4. XP (TDD &amp; Test Runner)</button>
+      </div>
+
+      <!-- SCRUM -->
+      <div id="agile-scrum" class="agile-panel active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Scrum Learning Sprint Board</h3>
+              <p class="small-muted">Click any card's advance button to move it across Scrum stages, or click "Open in Lab" to execute that Sprint item.</p>
+            </div>
+            <div class="sprint-progress-box">
+              <span id="scrumProgressText">0 / 8 Done</span>
+              <div class="bar wide"><div id="scrumProgressBar" class="bar-fill"></div></div>
+            </div>
+          </div>
+          <div id="scrumBoard" class="scrum-board"></div>
+        </div>
+
+        <div class="card">
+          <h3>Scrum Concepts &amp; Sprint Retrospective</h3>
+          <div id="scrumConcepts" class="concepts-grid"></div>
+          <div class="divider"></div>
+          <label class="field-label" for="retroNotes">Your Sprint Retrospective Note (What improved prompt quality?)</label>
+          <div class="action-row">
+            <input type="text" id="retroNotes" class="text-input" placeholder="e.g., Adding 'using only provided policy' prevented made-up refund rules." />
+            <button id="saveRetroBtn" class="btn btn-primary btn-sm">Save Retro</button>
+          </div>
+          <ul id="retroList" class="retro-list"></ul>
+        </div>
+      </div>
+
+      <!-- FDD -->
+      <div id="agile-fdd" class="agile-panel">
+        <div class="split-2">
+          <div class="card">
+            <h3>FDD 5-Step Process Applied to Prompt Engineering</h3>
+            <div id="fddStepsList" class="fdd-steps"></div>
+          </div>
+          <div class="card">
+            <h3>FDD Feature-by-Feature Prompt Builder</h3>
+            <p class="small-muted">Construct a high-precision prompt using the FDD pattern: <code>&lt;Action&gt; &lt;Result&gt; &lt;Object&gt;</code>.</p>
+            <label class="field-label" for="fddAction">Action Verb</label>
+            <select id="fddAction" class="select-full">
+              <option value="Explain">Explain</option>
+              <option value="Summarize">Summarize</option>
+              <option value="Answer">Answer</option>
+              <option value="Generate">Generate</option>
+              <option value="Create">Create</option>
+              <option value="Write">Write</option>
+            </select>
+
+            <label class="field-label" for="fddResult">Result &amp; Constraints</label>
+            <input id="fddResult" type="text" class="text-input" value="in simple language with 2 everyday examples and 3 quiz questions" />
+
+            <label class="field-label" for="fddObject">Object / Target Domain</label>
+            <input id="fddObject" type="text" class="text-input" value="Photosynthesis for a Class 8 student" />
+
+            <label class="field-label" for="fddTone">Tone / Grounding Constraint</label>
+            <input id="fddTone" type="text" class="text-input" value="preserving factual accuracy and friendly tone" />
+
+            <div class="fdd-preview" id="fddPreview"></div>
+            <button id="runFddBtn" class="btn btn-primary mt-8">▶ Build &amp; Run Feature in Prompt Lab</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASD -->
+      <div id="agile-asd" class="agile-panel">
+        <div class="card">
+          <h3>ASD — Adaptive Software Development (Speculate → Collaborate → Learn)</h3>
+          <p class="small-muted">Instead of rigid upfront guessing, ASD adapts from real user answers and feedback.</p>
+          <div id="asdPhasesGrid" class="concepts-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Your Adaptive Learning History (ASD Learn Log)</h3>
+            <span id="asdHistoryCount" class="tag">0 Interactions</span>
+          </div>
+          <div id="asdHistoryLog" class="history-log">
+            <p class="small-muted">Run prompts and answer questions in the Prompt Lab to populate your adaptive learning timeline.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- XP -->
+      <div id="agile-xp" class="agile-panel">
+        <div class="split-2">
+          <div class="card">
+            <h3>XP Practices in Prompt &amp; App Engineering</h3>
+            <div id="xpPracticesGrid" class="fdd-steps"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>XP Automated Unit &amp; Integration Test Runner</h3>
+              <button id="runXpSuiteBtn" class="btn btn-primary btn-sm">▶ Run All XP Tests</button>
+            </div>
+            <p class="small-muted">Verifies `PromptEngine` scoring, case study generation, answer evaluation, and constraint assertions live in your browser.</p>
+            <div id="xpTestSummary" class="xp-test-summary">Click "Run All XP Tests" to verify system health.</div>
+            <ul id="xpSuiteResults" class="xp-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LAB REPORT & MASTERY -->
+    <section id="tab-report" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Prompt Engineering &amp; Agile Lab Report</h2>
+            <p class="small-muted">Live learning telemetry compiled from your prompts, answered questions, XP assertions, and human reviews.</p>
+          </div>
+          <div class="action-row">
+            <button id="exportMdBtn" class="btn btn-primary btn-sm">⬇ Export Markdown Report</button>
+            <button id="resetProgressBtn" class="btn btn-ghost btn-sm">↺ Reset Progress</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="statPromptsRun">0</div><div class="stat-lbl">Prompts Executed</div></div>
+          <div class="stat-box"><div class="stat-num" id="statAvgScore">0</div><div class="stat-lbl">Avg Prompt Score</div></div>
+          <div class="stat-box"><div class="stat-num" id="statQuestionsAnswered">0</div><div class="stat-lbl">Answers Evaluated</div></div>
+          <div class="stat-box"><div class="stat-num" id="statReviewsDone">0</div><div class="stat-lbl">Human Reviews Verified</div></div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>Generated Lab Summary Preview</h3>
+        <pre id="reportPreview" class="report-preview"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
